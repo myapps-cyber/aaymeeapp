@@ -10,7 +10,7 @@
       "environment": "development",
       "env": {
         "ALLOW_CLEARTEXT": "0",
-        "EXPO_PUBLIC_API_URL": "https://amapi-sage.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://api.aayme.com"
       },
       "channel": "development"
     },
@@ -22,7 +22,7 @@
       "environment": "preview",
       "env": {
         "ALLOW_CLEARTEXT": "0",
-        "EXPO_PUBLIC_API_URL": "https://amapi-sage.vercel.app",
+        "EXPO_PUBLIC_API_URL": "https://api.aayme.com",
         "EXPO_PUBLIC_REALTIME": "off"
       },
       "channel": "preview"
@@ -35,7 +35,7 @@
       "environment": "production",
       "env": {
         "ALLOW_CLEARTEXT": "0",
-        "EXPO_PUBLIC_API_URL": "https://amapi-sage.vercel.app",
+        "EXPO_PUBLIC_API_URL": "https://api.aayme.com",
         "EXPO_PUBLIC_REALTIME": "off"
       },
       "channel": "production"

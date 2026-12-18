@@ -97,7 +97,7 @@
     "scheme": "aayme",
     "backgroundColor": "#070720",
     "extra": {
-      "apiUrl": "https://amapi-sage.vercel.app",
+      "apiUrl": "https://api.aayme.com",
       "router": {
         "asyncRoutes": {
           "web": true

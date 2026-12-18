@@ -45,7 +45,7 @@ npm run verify        # both, as CI runs them
 - App lock (fingerprint / face / PIN), secure token storage with rotating refresh, push notifications that open the right screen
 
 ## Release checklist
-The live API is `https://amapi-sage.vercel.app` and is already set for the `preview` and `production` builds in `eas.json`. For the Play beta follow `docs/PLAY_BETA.md`.
+The live API is `https://api.aayme.com` and is already set for the `preview` and `production` builds in `eas.json`. For the Play beta follow `docs/PLAY_BETA.md`.
 ```
 npm i -g eas-cli && eas login && eas init            # creates the project id (needed for push notifications)
 eas build --platform android --profile production    # Play bundle (AAB)

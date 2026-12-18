@@ -1,7 +1,7 @@
 // Read-only check of the live API: can a retailer see what a distributor lists, and is product review off by default?
 // Usage (PowerShell):  $env:ADMIN_PHONE='98xxxxxxxx'; $env:ADMIN_PASSWORD='...'; node scripts/live-check.js
 // It only reads (GET) and signs in; it creates and changes nothing.
-const API = process.env.API_URL || 'https://amapi-sage.vercel.app';
+const API = process.env.API_URL || 'https://api.aayme.com';
 const phone = process.env.ADMIN_PHONE, password = process.env.ADMIN_PASSWORD;
 if (!phone || !password) { console.error('Set ADMIN_PHONE and ADMIN_PASSWORD first.'); process.exit(1); }
 

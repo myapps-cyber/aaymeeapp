@@ -7,10 +7,10 @@ Everything below is prepared; the steps marked **YOU** need your Google Play acc
 |---|---|
 | Package name `com.aayme.b2b` (cannot change after first upload) | set in `app.json` |
 | Icon 512x512, feature graphic 1024x500 | generated: `store/play-icon-512.png`, `store/feature-graphic-1024x500.png` |
-| Privacy policy URL | served by the API at `https://amapi-sage.vercel.app/privacy` (live after you redeploy the backend) |
-| Account-deletion URL (required because users can sign up) | `https://amapi-sage.vercel.app/account-deletion` |
+| Privacy policy URL | served by the API at `https://api.aayme.com/privacy` (live after you redeploy the backend) |
+| Account-deletion URL (required because users can sign up) | `https://api.aayme.com/account-deletion` |
 | Cleartext (http) traffic | **off** for the `production` profile, on only for dev/preview builds |
-| API address | `https://amapi-sage.vercel.app`, set per build profile in `eas.json` |
+| API address | `https://api.aayme.com`, set per build profile in `eas.json` |
 
 On the Vercel project set `COMPANY_NAME` and `SUPPORT_EMAIL` so those two pages name your business and a real contact address, then redeploy.
 Have your own adviser read the privacy policy once: it is written from what the app really does, but it is not legal advice.
@@ -20,7 +20,7 @@ Have your own adviser read the privacy policy once: it is written from what the 
 npm i -g eas-cli
 eas login
 eas init                                   # creates the EAS project id (also enables push notifications)
-# the API address (https://amapi-sage.vercel.app) and EXPO_PUBLIC_REALTIME=off are already set in eas.json for preview and production
+# the API address (https://api.aayme.com) and EXPO_PUBLIC_REALTIME=off are already set in eas.json for preview and production
 eas build --platform android --profile production
 ```
 EAS creates and stores the upload keystore for you (accept the prompt). Download the `.aab` from the build page.
