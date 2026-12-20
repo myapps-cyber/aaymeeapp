@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#070720",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -88,14 +88,14 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
+          "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#070720"
+          "backgroundColor": "#FFFFFF"
         }
       ]
     ],
     "scheme": "aayme",
-    "backgroundColor": "#070720",
+    "backgroundColor": "#FFFFFF",
     "extra": {
       "apiUrl": "https://api.aayme.com",
       "router": {
