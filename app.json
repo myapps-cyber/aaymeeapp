@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.aayme.b2b",
-      "versionCode": 46,
+      "versionCode": 47,
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
@@ -74,7 +74,7 @@
       [
         "expo-notifications",
         {
-          "color": "#2F6BFF"
+          "color": "#E3120F"
         }
       ],
       "expo-font",
