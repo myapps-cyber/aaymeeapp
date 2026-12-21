@@ -7,3 +7,6 @@ dist/
 coverage/
 /android
 /ios
+
+# Firebase client config for push notifications: kept out of the public repo (put the file here before building)
+google-services.json
