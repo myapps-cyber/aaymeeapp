@@ -22,7 +22,7 @@ function Sheet({ open, onClose, title, children, footer, tall }: { open: boolean
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={{ flex: 1, backgroundColor: '#0B1F4466' }} onPress={onClose} accessibilityLabel={tr('Close')} />
+      <Pressable style={{ flex: 1, backgroundColor: '#0A0D1766' }} onPress={onClose} accessibilityLabel={tr('Close')} />
       <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: tall ? '85%' : '70%', height: tall ? '85%' : undefined, paddingBottom: insets.bottom }}>
         <View style={{ alignItems: 'center', paddingTop: 8 }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }} /></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.border }}>

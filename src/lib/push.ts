@@ -13,8 +13,8 @@ let registered: string | null = null;
 // 'offers' is a new channel on purpose: Android never changes the sound of a channel that already exists
 const channel = async () => {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync('default', { name: 'AAYME', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 150, 250], lightColor: '#2874F0' });
-  await Notifications.setNotificationChannelAsync('offers', { name: 'Offers', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 150, 250], lightColor: '#2874F0' });
+  await Notifications.setNotificationChannelAsync('default', { name: 'AAYME', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 150, 250], lightColor: '#E3120F' });
+  await Notifications.setNotificationChannelAsync('offers', { name: 'Offers', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 150, 250], lightColor: '#E3120F' });
 };
 
 /** Rings the phone for an offer the app has just found (works while the app is open, with or without push set up). */

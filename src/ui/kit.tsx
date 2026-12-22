@@ -195,7 +195,7 @@ export const ErrorBox = ({ error, retry }: { error: unknown; retry?: () => void 
   </Animated.View>
 );
 
-const TILE_TINTS = [colors.primary, '#FB641B', '#388E3C', '#8E44AD', colors.warn, '#00897B', colors.danger];
+const TILE_TINTS = [colors.primary, '#F57C00', '#388E3C', '#8E44AD', colors.warn, '#00897B', colors.danger];
 export type Action = { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; badge?: number };
 
 /** Quick actions as a grid of tiles (4 to a row on phones): each icon sits in its own tinted circle so tiles are easy to tell apart. */

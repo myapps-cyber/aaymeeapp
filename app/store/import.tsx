@@ -43,7 +43,7 @@ export default function StoreImport() {
       <SearchBar value={text} onChange={setText} placeholder="Name, brand or barcode" scan />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="No products found" /> :
         q.data.products.map((p: any) => (
-          <Card key={p.id} style={picked.includes(p.id) ? { borderColor: '#2874F0' } : undefined} onPress={p.already_in_store ? undefined : () => toggle(p.id)}>
+          <Card key={p.id} style={picked.includes(p.id) ? { borderColor: '#E3120F' } : undefined} onPress={p.already_in_store ? undefined : () => toggle(p.id)}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ fontWeight: '700', flex: 1 }}>{picked.includes(p.id) ? '✓ ' : ''}{p.name}</Body>{p.already_in_store ? <Chip label="In your store" tone="ok" /> : <Body style={{ fontWeight: '800' }}>{inr(p.your_cost)}</Body>}</Row>
             <Muted>{p.category ?? ''}{p.brand ? ` · ${p.brand}` : ''} · your cost incl. GST{p.in_stock ? '' : ' · out of stock'}</Muted>
           </Card>

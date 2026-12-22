@@ -38,7 +38,7 @@ export default function AdminDistributors() {
         q.data.distributors.map((d: any) => {
           const left = daysLeft(d.subscription_ends_at);
           return (
-            <Card key={d.id} style={picked.includes(d.id) ? { borderColor: '#2874F0' } : undefined} onPress={selecting ? () => toggle(d.id) : undefined}>
+            <Card key={d.id} style={picked.includes(d.id) ? { borderColor: '#E3120F' } : undefined} onPress={selecting ? () => toggle(d.id) : undefined}>
               <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{selecting ? (picked.includes(d.id) ? '✓ ' : '○ ') : ''}{d.business_name}</Body><Chip label={!d.is_active ? 'Suspended' : left < 0 ? 'Expired' : `${left}d left`} tone={!d.is_active || left < 0 ? 'danger' : left <= 7 ? 'warn' : 'ok'} /></Row>
               <Muted>{d.owner_name} · {d.phone} · {d.retailers} retailers · {d.orders} orders</Muted>
               <Muted>Managed by {d.created_by_name ?? 'nobody'}</Muted>

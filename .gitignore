@@ -10,3 +10,10 @@ coverage/
 
 # Firebase client config for push notifications: kept out of the public repo (put the file here before building)
 google-services.json
+
+# signing keys must never be in git
+*.jks
+*.keystore
+*.p12
+*.pem
+*.keystore.properties

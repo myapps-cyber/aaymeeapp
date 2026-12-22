@@ -14,7 +14,7 @@ export default function NewEmployee() {
   const submit = () => { setErrors({}); create.mutate({ kind, name: f.name, phone: f.phone, password: f.password, ...(f.email ? { email: f.email } : {}) }, { onError: (e) => setErrors(fieldErrors(e)) }); };
   return (
     <Screen>
-      <Stack.Screen options={{ headerShown: true, title: 'New team member', headerStyle: { backgroundColor: '#2874F0' }, headerTintColor: '#fff' }} />
+      <Stack.Screen options={{ headerShown: true, title: 'New team member', headerStyle: { backgroundColor: '#0A0D17' }, headerTintColor: '#fff' }} />
       <H2>Role</H2>
       <Row><Chip label="Sales person" active={kind === 'sales'} onPress={() => setKind('sales')} /><Chip label="Delivery person" active={kind === 'delivery'} onPress={() => setKind('delivery')} /></Row>
       <Field label="Name" value={f.name} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
