@@ -1,9 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { startSocket, stopSocket } from './socket';
 import { registerForPush, unregisterPush, routeForNotification } from './push';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
+import { clearCart } from './storeCart';
 import { api, loadSession, saveSession, setLogoutHandler, Role, Session } from './api';
 
 interface AuthCtx { ready: boolean; session: Session | null; role: Role | null; signIn: (s: Session) => Promise<void>; signOut: () => Promise<void> }
@@ -23,6 +24,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const qc = useQueryClient();
+  // Another person (or nobody) is signed in now: what was loaded for the last one, and their basket, must not be shown to the next one,
+  // not even for a moment (the data cache also answers while offline). A token refresh keeps the same person, so it keeps the cache.
+  const lastUser = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!ready) return;
+    const now = session?.id ?? null;
+    if (lastUser.current !== undefined && lastUser.current !== now) { qc.clear(); clearCart(); }
+    lastUser.current = now;
+  }, [session?.id, ready, qc]);
   // live chat connection for as long as someone is signed in
   useEffect(() => { if (session) startSocket(qc); else stopSocket(); return stopSocket; }, [session?.id, qc]);
   // register for push whenever someone is signed in; open the right screen when a notification is tapped

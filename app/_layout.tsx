@@ -2,7 +2,8 @@ import React from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '../src/lib/queryClient';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -18,13 +19,6 @@ import { CartBarHost } from '../src/ui/CartBar';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    // data stays instantly available while it refreshes quietly in the background: lists never flash empty
-    queries: { retry: 1, staleTime: 15_000, gcTime: 10 * 60_000, refetchOnReconnect: true, networkMode: 'offlineFirst' },
-    mutations: { networkMode: 'online' },
-  },
-});
 
 const GROUP = { admin: '(admin)', company_employee: '(staff)', distributor: '(distributor)', employee: '(employee)', retailer: '(retailer)', customer: '(customer)' } as const;
 const GROUPS: string[] = Object.values(GROUP);
