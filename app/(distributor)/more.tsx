@@ -38,7 +38,7 @@ export default function More() {
       </MenuGroup>
       <MenuGroup title="Retailers & field">
         <MenuLink icon="person-add" label="Add a retailer" onPress={go('/(distributor)/retailer-new')} />
-        <MenuLink icon="megaphone" label="Send offers to retailers" onPress={go('/(distributor)/offers')} />
+        <MenuLink icon="megaphone" label="Send notices & offers to retailers" onPress={go('/(distributor)/offers')} />
         <MenuLink icon="map" label="Field: shops, beats & visits" onPress={go('/field')} />
         <MenuLink icon="images" label="Field records & photos" onPress={go('/field/records')} />
       </MenuGroup>

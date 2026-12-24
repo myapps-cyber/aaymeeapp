@@ -28,7 +28,7 @@ export default function CustomerCategory() {
   return (
     <View style={{ flex: 1 }}>
     <Screen onRefresh={() => r.refetch()} refreshing={r.isRefetching}>
-      <AdBanners position="category" />
+      <AdBanners position="category" category={params.name} />
       <H2>{params.name || 'All products'}</H2>
       {!!f?.sub_categories.length && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }} style={{ flexGrow: 0 }}>

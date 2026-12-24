@@ -8,7 +8,7 @@ export default function RetailerLayout() {
         { name: 'index', title: 'Store', icon: 'storefront' },
         { name: 'orders', title: 'Orders', icon: 'receipt' },
         { name: 'khata', title: 'Khata', icon: 'wallet' },
-        { name: 'offers', title: 'Offers', icon: 'pricetag' },
+        { name: 'offers', title: 'Notices', icon: 'megaphone' },
         { name: 'account', title: 'Account', icon: 'person-circle' },
       ]}
     />

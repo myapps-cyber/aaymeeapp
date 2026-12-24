@@ -21,6 +21,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
   const qc = useQueryClient();
   const list = useGet<any>('/ads');
   const plans = useGet<any>('/ads/plans');
+  const shopCats = useGet<any>('/browse/catalog');   // the categories shoppers can open (for a banner meant for one category)
   const [f, setF] = useState<Record<string, string>>({ category: 'offer', position: 'home' });
   const [planId, setPlanId] = useState<number | null>(null);
   const [image, setImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -42,7 +43,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
   };
   const upload = (id: number, img: ImagePicker.ImagePickerAsset) => uploadRaw(`/ads/${id}/image`, img.uri, imageMime(img.mimeType));
   const create = () => run(async () => {
-    const b = await api<any>('/ads', { body: { title: (f.title ?? '').trim(), category: f.category, position: f.position, pincodes: (f.pincodes ?? '').trim() || null,
+    const b = await api<any>('/ads', { body: { title: (f.title ?? '').trim(), category: f.category, position: f.position, target_category: f.position === 'category' ? f.target_category || null : null, pincodes: (f.pincodes ?? '').trim() || null,
       starts_on: (f.starts_on ?? '').trim() || null, ...(admin ? { ends_on: (f.ends_on ?? '').trim() || null } : { plan_id: planId }) } });
     await upload(b.id, image!);
     setF({ category: 'offer', position: 'home' }); setImage(null); setPlanId(null);
@@ -63,6 +64,10 @@ export function BannerManager({ admin }: { admin?: boolean }) {
           <Row>{CATEGORIES.map(([k, l]) => <Chip key={k} label={l} active={f.category === k} onPress={() => set('category')(k)} />)}</Row>
           <Muted>Where it shows</Muted>
           <Row>{POSITIONS.map(([k, l]) => <Chip key={k} label={l} active={f.position === k} onPress={() => set('position')(k)} />)}</Row>
+          {f.position === 'category' && (<>
+            <Muted>Which category page. The banner opens at the top of it, above its sub-categories.</Muted>
+            <Row><Chip label="Every category" active={!f.target_category} onPress={() => set('target_category')('')} />{(shopCats.data?.categories ?? []).map((c: any) => <Chip key={c.name} label={c.name} active={f.target_category === c.name} onPress={() => set('target_category')(c.name)} />)}</Row>
+          </>)}
           <Field label="Pincodes (leave empty for all India)" value={f.pincodes ?? ''} onChangeText={set('pincodes')} placeholder="135001, 1360" />
           <Muted>A full pincode, or its first digits for a bigger area, separated by commas.</Muted>
           <Field label="Starts (YYYY-MM-DD)" value={f.starts_on ?? ''} onChangeText={set('starts_on')} maxLength={10} />
@@ -96,7 +101,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
         <Card key={b.id}>
           {!!b.image_url && <Image source={{ uri: mediaUrl(b.image_url)! }} resizeMode="cover" style={{ width: '100%', aspectRatio: BANNER_RATIO, borderRadius: 16 }} />}
           <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800', flex: 1 }}>{b.title}</Body><Chip label={STATUS[b.status][0]} tone={STATUS[b.status][1]} /></Row>
-          <Muted>{POSITIONS.find(([k]) => k === b.position)?.[1]} · {b.pincodes ?? 'All India'}{b.starts_on ? ` · ${b.starts_on} to ${b.ends_on ?? 'open'}` : ''}</Muted>
+          <Muted>{POSITIONS.find(([k]) => k === b.position)?.[1]}{b.target_category ? ` · ${b.target_category}` : ''} · {b.pincodes ?? 'All India'}{b.starts_on ? ` · ${b.starts_on} to ${b.ends_on ?? 'open'}` : ''}</Muted>
           {admin && <Muted>{b.retailer_name ? `${b.retailer_name} · ${b.plan_name} · ${inr(b.price)}${b.payment_ref ? ` · Ref ${b.payment_ref}` : ''}` : 'Company banner'}</Muted>}
           <Muted>{`${b.views} views · ${b.clicks} clicks`}</Muted>
           {!!b.reject_reason && <Muted>{b.reject_reason}</Muted>}

@@ -6,7 +6,7 @@ import { Body, Card, Chip, Empty, ErrorBox, H1, Loading, Muted, Row, Screen } fr
 import { day } from '../../src/ui/OrderBits';
 import { colors } from '../../src/lib/theme';
 
-/** Offers and schemes from the retailer's distributors. New ones are highlighted, then marked seen. */
+/** Notices, offers and schemes from the retailer's distributors. New ones are highlighted, then marked seen. */
 export default function RetailerOffers() {
   const router = useRouter();
   const q = useGet<any>('/announcements');
@@ -14,8 +14,8 @@ export default function RetailerOffers() {
   useEffect(() => { if (q.data?.unread) api('/announcements/seen', { method: 'POST', body: {} }).catch(() => {}); }, [q.data?.unread]);
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <H1>Offers</H1>
-      {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.offers.length ? <Empty text="No offers right now" /> :
+      <H1>Notices & offers</H1>
+      {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.offers.length ? <Empty text="No notices or offers right now" /> :
         q.data.offers.map((a: any) => (
           <Card key={a.id} style={a.unread ? { borderColor: colors.primary } : undefined} onPress={a.connected ? () => router.push({ pathname: '/store/[id]', params: { id: String(a.distributor_id) } }) : undefined}>
             <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>{a.title}</Body>{a.unread && <Chip label="New" tone="ok" />}</Row>

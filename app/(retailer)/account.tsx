@@ -13,6 +13,7 @@ export default function RetailerAccount() {
     <AccountScreen>
       <MenuGroup title="My store">
         <MenuLink icon="storefront" label="My online store" onPress={go('/store')} />
+        <MenuLink icon="megaphone" label="Notice for my customers" onPress={go('/store/settings')} />
         <MenuLink icon="barcode" label="Counter billing" onPress={go('/store/pos')} />
         <MenuLink icon="ribbon" label="My AAYME plan" onPress={go('/my-plan')} />
       </MenuGroup>
