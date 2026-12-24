@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BANNER_RATIO } from '../../src/lib/banner';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +17,7 @@ import { Alert } from '../../src/ui/alert';
 import { AdBanners } from '../../src/ui/AdBanners';
 import { NoticeTicker } from '../../src/ui/NoticeTicker';
 import { StoreHeader } from '../../src/ui/StoreHeader';
-import { Body, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Section } from '../../src/ui/kit';
+import { Body, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Section, ShowMore } from '../../src/ui/kit';
 
 
 /** A store's full profile and menu: details, offers, categories and products, with a basket. */
@@ -28,7 +28,9 @@ export default function CustomerStore() {
   const [category, setCategory] = useState('');
   const [text, setText] = useState('');
   const view = useGet<any>(`/customer/stores/${id}`);
-  const products = useGet<any>(`/customer/stores/${id}/products`, { category: category || undefined, q: text.trim() || undefined });
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [category, text, id]);
+  const products = useGet<any>(`/customer/stores/${id}/products`, { category: category || undefined, q: text.trim() || undefined, limit });
   const s = view.data?.store;
   const add = (p: any, qty: number) => {
     if (!setCartQty({ id: s.id, name: s.name }, p, qty)) Alert.alert('Start a new basket?', `Your basket has items from ${cart.store_name}. Clear it and add from ${s.name}?`, [
@@ -84,6 +86,7 @@ export default function CustomerStore() {
             );
           })}
           </Card>}
+        <ShowMore shown={products.data?.products?.length ?? 0} total={products.data?.total} busy={products.isFetching} onMore={() => setLimit(limit + 100)} />
         {count > 0 && <View style={{ height: 76 + insets.bottom }} />}
       </Screen>
       <BasketBar />

@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { mediaUrl } from '../../src/lib/api';
 import { ProductImage } from '../../src/ui/ProductImage';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, H1, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, H1, inr, Loading, Muted, Row, Screen, ShowMore, Tabs } from '../../src/ui/kit';
 import { SearchBar } from '../../src/ui/SearchBar';
 import { colors } from '../../src/lib/theme';
 
@@ -21,7 +21,9 @@ export default function Catalog() {
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const prompt = usePrompt();
-  const q = useGet<any>('/catalog', { q: text.trim() || undefined, status: status || undefined, limit: 50 });
+  const [limit, setLimit] = useState(50);
+  useEffect(() => { setLimit(50); }, [text, status]);   // a new search starts from the top again
+  const q = useGet<any>('/catalog', { q: text.trim() || undefined, status: status || undefined, limit });
   const bulk = useSend<{ ids: number[]; action: string; value?: string | number }>('/catalog/bulk/apply', {
     invalidate: ['/catalog'], onDone: () => { setPicked([]); setSelecting(false); }, success: 'Products updated',
   });
@@ -77,6 +79,7 @@ export default function Catalog() {
           </Card>
         ))}
       <PromptModal {...prompt.props} />
+      <ShowMore shown={q.data?.products?.length ?? 0} total={q.data?.total} busy={q.isFetching} onMore={() => setLimit(limit + 50)} />
     </Screen>
   );
 }

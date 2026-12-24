@@ -20,14 +20,16 @@ export default function ForgotPassword() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
+  const [noAccount, setNoAccount] = useState(false);   // no such account: offer to create one
 
   async function request() {
-    setBusy(true); setMsg(null);
+    setBusy(true); setMsg(null); setNoAccount(false);
     try {
-      await api('/auth/otp/request', { auth: false, body: { identifier: identifier.trim(), purpose: 'reset' } });
+      const r = await api<any>('/auth/otp/request', { auth: false, body: { identifier: identifier.trim(), purpose: 'reset' } });
       setSent(true);
-      setMsg({ text: 'A 6-digit code was sent by SMS to the mobile on this account (and to its email, if it has one).', ok: true });
-    } catch (e) { setMsg({ text: (e as Error).message }); } finally { setBusy(false); }
+      const where = r.email ? (r.sms ? `${r.email} and by SMS` : r.email) : 'your mobile by SMS';
+      setMsg({ text: `A 6-digit code was sent to ${where}.`, ok: true });
+    } catch (e) { setSent(false); setNoAccount((e as any)?.code === 'ACCOUNT_NOT_FOUND'); setMsg({ text: (e as Error).message }); } finally { setBusy(false); }
   }
 
   async function reset() {
@@ -44,7 +46,7 @@ export default function ForgotPassword() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 24, gap: 14, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <H1>Forgot password</H1>
-          <Muted>Enter your mobile number or email. We send a 6-digit code by SMS (and email) to reset your password.</Muted>
+          <Muted>Enter your mobile number or email. We send a 6-digit code to the email on your account (and by SMS where it is switched on) to reset your password.</Muted>
           <Field label="Mobile number or email" value={identifier} onChangeText={(v) => { setIdentifier(v); setSent(false); }} placeholder="10-digit mobile or you@example.com" editable={!busy} />
           {sent && <>
             <Field label="6-digit code" value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} />
@@ -52,11 +54,15 @@ export default function ForgotPassword() {
             <Field label="Confirm new password" value={confirm} onChangeText={setConfirm} secureTextEntry />
           </>}
           {msg && <Notice tone={msg.ok ? 'info' : 'danger'}>{msg.text}</Notice>}
+          {noAccount && (<>
+            <Link href="/(auth)/register" style={{ color: colors.cyan, fontWeight: '700', textAlign: 'center' }}>Create an account (retailer or distributor)</Link>
+            <Link href="/(auth)/customer-register" style={{ color: colors.cyan, fontWeight: '700', textAlign: 'center' }}>Sign up as a customer</Link>
+          </>)}
           {sent
             ? <Button title="Set new password & sign in" onPress={reset} loading={busy} disabled={code.length !== 6 || password.length < 8 || !confirm} />
             : <Button title="Send me a code" onPress={request} loading={busy} disabled={identifier.trim().length < 5} />}
           {sent && <Button variant="ghost" title="Send the code again" onPress={request} disabled={busy} />}
-          <Muted>No SMS? Wait a minute and tap "Send the code again". If a store made your login, they can also set a new password for you.</Muted>
+          <Muted>No code? Wait a minute and tap "Send the code again", and check your spam folder. If your account has no email, ask your distributor or AAYME support to reset your password for you.</Muted>
           <Link href="/(auth)/login" style={{ color: colors.cyan, fontWeight: '700', textAlign: 'center' }}>Back to sign in</Link>
         </ScrollView>
       </KeyboardAvoidingView>

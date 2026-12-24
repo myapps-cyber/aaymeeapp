@@ -15,7 +15,7 @@ import { tr } from '../lib/i18n';
 import { useGet, useSend } from '../lib/hooks';
 import { asShopProduct, lineTotal, unitFor } from '../lib/pricing';
 import { colors, radius } from '../lib/theme';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row } from './kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, ShowMore } from './kit';
 
 const SOCIAL: Record<string, { icon: keyof typeof Ionicons.glyphMap; label: string; color: string }> = {
   whatsapp: { icon: 'logo-whatsapp', label: 'WhatsApp', color: '#25D366' },
@@ -33,7 +33,9 @@ export function StoreView({ id, query, onQuery }: { id: number; query?: string; 
   const [ownText, setOwnText] = useState('');
   const text = query ?? ownText; const setText = onQuery ?? setOwnText;
   const [category, setCategory] = useState('');
-  const raw = useGet<any>(`/retailer/stores/${id}/products`, { q: text.trim() || undefined, category: category || undefined, limit: 100 });
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [text, category, id]);
+  const raw = useGet<any>(`/retailer/stores/${id}/products`, { q: text.trim() || undefined, category: category || undefined, limit });
   // every price the shopper sees includes GST (the invoice shows the split)
   const shown = React.useMemo(() => (raw.data ? { ...raw.data, products: (raw.data.products ?? []).map(asShopProduct) } : raw.data), [raw.data]);
   const products = { ...raw, data: shown } as typeof raw;
@@ -165,6 +167,7 @@ export function StoreView({ id, query, onQuery }: { id: number; query?: string; 
           ))}
         </View>
       )}
+      <ShowMore shown={products.data?.products?.length ?? 0} total={products.data?.total} busy={products.isFetching} onMore={() => setLimit(limit + 100)} />
       {lines.length > 0 && <View style={{ height: 76 }} />}
 
       <DetailSheet p={(products.data?.products ?? []).find((x: any) => x.id === detailId)} qty={cart[detailId ?? 0] ?? 0} onClose={() => setDetailId(null)} onQty={(p, n) => setQty(p, n)} onGoCart={() => setCartOpen(true)} />

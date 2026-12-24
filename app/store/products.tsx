@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { mediaUrl } from '../../src/lib/api';
@@ -6,7 +6,7 @@ import { useGet } from '../../src/lib/hooks';
 import { ProductImage } from '../../src/ui/ProductImage';
 import { SearchBar } from '../../src/ui/SearchBar';
 import { colors } from '../../src/lib/theme';
-import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, ShowMore, Tabs } from '../../src/ui/kit';
 
 const FILTERS: [string, string][] = [['all', 'All'], ['active', 'On sale'], ['low', 'Low stock'], ['out', 'Out of stock'], ['hidden', 'Hidden']];
 
@@ -15,7 +15,9 @@ export default function StoreProducts() {
   const router = useRouter();
   const [text, setText] = useState('');
   const [status, setStatus] = useState('all');
-  const q = useGet<any>('/store/products', { q: text.trim() || undefined, status });
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [text, status]);
+  const q = useGet<any>('/store/products', { q: text.trim() || undefined, status, limit });
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Row style={{ flexWrap: 'nowrap' }}>
@@ -39,6 +41,7 @@ export default function StoreProducts() {
             </Row>
           </Card>
         ))}
+      <ShowMore shown={q.data?.products?.length ?? 0} total={q.data?.total} busy={q.isFetching} onMore={() => setLimit(limit + 100)} />
     </Screen>
   );
 }

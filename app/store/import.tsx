@@ -6,7 +6,7 @@ import { goBack } from '../../src/lib/nav';
 import { useGet } from '../../src/lib/hooks';
 import { toast } from '../../src/ui/Toast';
 import { Alert } from '../../src/ui/alert';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, ShowMore } from '../../src/ui/kit';
 import { SearchBar } from '../../src/ui/SearchBar';
 
 /** Copy products from a distributor's catalogue into the store. Your cost is what you pay (with GST); your selling price is the cost plus your markup. */
@@ -22,7 +22,9 @@ export default function StoreImport() {
   const [markup, setMarkup] = useState('10');
   const [stock, setStock] = useState('0');
   const [busy, setBusy] = useState(false);
-  const q = useGet<any>('/store/distributor-products', { distributor_id: dist ?? undefined, q: text.trim() || undefined }, dist !== null);
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [text, dist]);
+  const q = useGet<any>('/store/distributor-products', { distributor_id: dist ?? undefined, q: text.trim() || undefined, limit }, dist !== null);
   const toggle = (id: number) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   async function run() {
     setBusy(true);
@@ -51,6 +53,7 @@ export default function StoreImport() {
             <Muted>{p.category ?? ''}{p.brand ? ` · ${p.brand}` : ''} · your cost incl. GST{p.in_stock ? '' : ' · out of stock'}</Muted>
           </Card>
         ))}
+      <ShowMore shown={q.data?.products?.length ?? 0} total={q.data?.total} busy={q.isFetching} onMore={() => setLimit(limit + 100)} />
       <Button title={`Add ${picked.length || ''} to my store`} loading={busy} disabled={!picked.length} onPress={run} />
     </Screen>
   );

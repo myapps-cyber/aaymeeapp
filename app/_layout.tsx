@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '../src/lib/queryClient';
+import { mayOpen } from '../src/lib/routeAccess';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -33,14 +34,14 @@ function Gate({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (!ready) return;
     if (!role) { if (first !== '(auth)') router.replace('/(auth)/login'); return; }
-    // wrong area (login screen, or another role's tabs): go home. Shared screens (order, store...) are fine anywhere.
-    if (first === '(auth)' || first === '' || (GROUPS.includes(first) && first !== GROUP[role])) router.replace(homeFor(role) as any);
+    // wrong area (login screen, another role's tabs, or a screen that belongs to other roles): go home. Screens shared by every role (order, security...) are fine anywhere.
+    if (first === '(auth)' || first === '' || (GROUPS.includes(first) && first !== GROUP[role]) || !mayOpen(role, first)) router.replace(homeFor(role) as any);
   }, [ready, role, first]);
 
   const splash = <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}><Logo /></View>;
   if (!ready) return splash;
   // allowed = signed out on the login screens, or signed in on a screen that belongs to their role (shared screens like order/store are fine anywhere)
-  const allowed = role ? !(first === '(auth)' || first === '' || (GROUPS.includes(first) && first !== GROUP[role])) : first === '(auth)';
+  const allowed = role ? !(first === '(auth)' || first === '' || (GROUPS.includes(first) && first !== GROUP[role]) || !mayOpen(role, first)) : first === '(auth)';
   return (
     <AccessContext.Provider value={allowed}>
       {children}

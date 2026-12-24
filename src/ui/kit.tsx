@@ -102,15 +102,32 @@ function Spinner({ color }: { color: string }) {
 
 export function Field({ label, error, ...p }: TextInputProps & { label: string; error?: string }) {
   const focus = useFocusBorder(colors.border, colors.cyan, !!error);
+  // a password box gets an eye: tap to see what was typed, tap again to hide it
+  const isPassword = !!p.secureTextEntry;
+  const [hidden, setHidden] = React.useState(true);
   return (
     <View style={{ gap: 6 }}>
       <AppText style={{ color: colors.text, fontSize: 13.5, fontWeight: '600' }}>{tr(label)}</AppText>
-      <ATextInput placeholderTextColor="#9AA3B0" autoCapitalize="none" selectionColor={colors.cyan} accessibilityLabel={tr(label)} {...p} value={p.value ?? ''} placeholder={p.placeholder ? tr(p.placeholder) : undefined}
-        onFocus={(e) => { focus.onFocus(); p.onFocus?.(e); }} onBlur={(e) => { focus.onBlur(); p.onBlur?.(e); }}
-        style={[{ backgroundColor: colors.surface, color: colors.text, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 13, minHeight: 50, fontSize: 16, fontFamily: 'Inter_400Regular' }, focus.style, p.style as any]} />
+      <View>
+        <ATextInput placeholderTextColor="#9AA3B0" autoCapitalize="none" selectionColor={colors.cyan} accessibilityLabel={tr(label)} {...p} secureTextEntry={isPassword ? hidden : p.secureTextEntry} value={p.value ?? ''} placeholder={p.placeholder ? tr(p.placeholder) : undefined}
+          onFocus={(e) => { focus.onFocus(); p.onFocus?.(e); }} onBlur={(e) => { focus.onBlur(); p.onBlur?.(e); }}
+          style={[{ backgroundColor: colors.surface, color: colors.text, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 13, minHeight: 50, fontSize: 16, fontFamily: 'Inter_400Regular' }, isPassword && { paddingRight: 50 }, focus.style, p.style as any]} />
+        {isPassword && (
+          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={8} accessibilityRole="button" accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 50, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.muted} />
+          </Pressable>
+        )}
+      </View>
       {!!error && <Animated.View entering={FadeIn.duration(200)}><AppText style={{ color: colors.danger, fontSize: 12 }}>{error}</AppText></Animated.View>}
     </View>
   );
+}
+
+/** "Show more" under a list that stops at `shown` of `total`: asks for more when tapped, and shows nothing once everything is on the screen. */
+export function ShowMore({ shown, total, onMore, busy }: { shown: number; total?: number; onMore: () => void; busy?: boolean }) {
+  if (!total || shown >= total) return null;
+  return <Button variant="ghost" title={`Show more (${shown} of ${total})`} onPress={onMore} loading={busy} />;
 }
 
 export function Toggle({ label, help, value, onChange, disabled }: { label: string; help?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
