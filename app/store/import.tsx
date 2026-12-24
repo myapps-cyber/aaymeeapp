@@ -41,7 +41,10 @@ export default function StoreImport() {
         <Row><Field label="Markup on your cost (%)" value={markup} onChangeText={setMarkup} keyboardType="decimal-pad" style={{ minWidth: 150 }} /><Field label="Opening stock" value={stock} onChangeText={setStock} keyboardType="number-pad" style={{ minWidth: 120 }} /></Row>
       </Card>
       <SearchBar value={text} onChange={setText} placeholder="Name, brand or barcode" scan />
-      {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="No products found" /> :
+      {!!q.data?.hidden_by_category && (
+        <Card><Body style={{ fontWeight: '700' }}>{q.data.hidden_by_category} more {q.data.hidden_by_category === 1 ? 'product is' : 'products are'} not open to your shop</Body><Muted>Your distributor has given you only some product categories. Ask them to add the rest.</Muted></Card>
+      )}
+      {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text={q.data.hidden_by_category > 0 ? 'No products are open to your shop. Ask your distributor to add categories.' : 'No products found'} /> :
         q.data.products.map((p: any) => (
           <Card key={p.id} style={picked.includes(p.id) ? { borderColor: '#E3120F' } : undefined} onPress={p.already_in_store ? undefined : () => toggle(p.id)}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ fontWeight: '700', flex: 1 }}>{picked.includes(p.id) ? '✓ ' : ''}{p.name}</Body>{p.already_in_store ? <Chip label="In your store" tone="ok" /> : <Body style={{ fontWeight: '800' }}>{inr(p.your_cost)}</Body>}</Row>

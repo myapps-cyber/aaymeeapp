@@ -155,7 +155,10 @@ export function StoreView({ id, query, onQuery }: { id: number; query?: string; 
           <H2>All products</H2>
         </>
       )}
-      {products.isLoading ? <Loading /> : products.error ? <ErrorBox error={products.error} retry={products.refetch} /> : !products.data.products.length ? <Empty text={text.trim() || category ? 'No products match your search' : 'No products are visible to you from this distributor yet. They may be waiting for approval or not shared with your shop. Ask the distributor to check.'} /> : (
+      {!!products.data?.hidden_by_category && (
+        <Card><Body style={{ fontWeight: '700' }}>{products.data.hidden_by_category} more {products.data.hidden_by_category === 1 ? 'product is' : 'products are'} not open to your shop</Body><Muted>This distributor has given your shop only some product categories. Ask them to add the rest to see everything.</Muted></Card>
+      )}
+      {products.isLoading ? <Loading /> : products.error ? <ErrorBox error={products.error} retry={products.refetch} /> : !products.data.products.length ? <Empty text={text.trim() || category ? 'No products match your search' : products.data.hidden_by_category > 0 ? 'Their products are in categories your shop has not been given. Ask the distributor to add them.' : 'No products are visible to you from this distributor yet. They may be waiting for approval or not shared with your shop. Ask the distributor to check.'} /> : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
           {products.data.products.map((p: any) => (
             <ProductCard key={p.id} p={p} qty={cart[p.id] ?? 0} onOpen={() => setDetailId(p.id)} onQty={(n) => setQty(p, n)} />
