@@ -43,6 +43,7 @@ export default function StoreImport() {
         <Row><Field label="Markup on your cost (%)" value={markup} onChangeText={setMarkup} keyboardType="decimal-pad" style={{ minWidth: 150 }} /><Field label="Opening stock" value={stock} onChangeText={setStock} keyboardType="number-pad" style={{ minWidth: 120 }} /></Row>
       </Card>
       <SearchBar value={text} onChange={setText} placeholder="Name, brand or barcode" scan />
+      {!!q.data?.not_shared && <Card><Body style={{ fontWeight: '700' }}>This distributor has not shared its products with you yet</Body><Muted>Ask them to open their product list for your shop.</Muted></Card>}
       {!!q.data?.hidden_by_category && (
         <Card><Body style={{ fontWeight: '700' }}>{q.data.hidden_by_category} more {q.data.hidden_by_category === 1 ? 'product is' : 'products are'} not open to your shop</Body><Muted>Your distributor has given you only some product categories. Ask them to add the rest.</Muted></Card>
       )}

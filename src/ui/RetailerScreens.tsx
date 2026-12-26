@@ -10,7 +10,7 @@ import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { fieldErrors, useGet, useSend } from '../lib/hooks';
 import { Select } from './Select';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, inr, Loading, Muted, Row, Screen, Notice } from './kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, inr, Loading, Muted, Row, Screen, Notice, Toggle } from './kit';
 
 /** Retailers under this distributor. An employee only sees the ones they manage. */
 export function RetailerList({ createRoute }: { createRoute: string }) {
@@ -76,6 +76,7 @@ export function RetailerList({ createRoute }: { createRoute: string }) {
                 <Body style={{ fontWeight: '700' }}>{r.shop_name}</Body>
                 <Muted>{r.name} · {r.phone} · {r.pincode}</Muted>
                 <Muted numberOfLines={1}>{`Managed by ${r.managed_by_name ?? 'distributor'}${r.category_names ? ` · ${r.category_names}` : ''}`}</Muted>
+                {!!r.products_hidden && <Chip label="Sees no products" tone="warn" />}
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Muted>Due</Muted>
@@ -101,6 +102,7 @@ export function RetailerForm() {
   const team = useGet<any>('/distributor/employees', undefined, role === 'distributor');
   const [f, setF] = useState<Record<string, string>>({});
   const [managedBy, setManagedBy] = useState<number | null>(null);
+  const [showProducts, setShowProducts] = useState(false);   // a new retailer sees none of your products until you choose to show them
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: string) => (v: string) => setF((s) => ({ ...s, [k]: v }));
@@ -113,6 +115,7 @@ export function RetailerForm() {
           phone: f.phone, name: f.name, password: f.password, shop_name: f.shop_name, pincode: f.pincode,
           ...(f.email ? { email: f.email } : {}), ...(f.address ? { address: f.address } : {}), ...(f.gst_no ? { gst_no: f.gst_no } : {}),
           ...(managedBy ? { managed_by_id: managedBy } : {}),
+          show_products: showProducts,
         },
       });
       qc.invalidateQueries({ queryKey: ['/distributor/retailers'] });
@@ -140,6 +143,8 @@ export function RetailerForm() {
           onChange={(v) => setManagedBy(v ? Number(v) : null)} />
       )}
 
+      <Toggle label="Show my products to this retailer" value={showProducts} onChange={setShowProducts}
+        help={showProducts ? 'They can see and order your whole product list.' : 'They will see no products until you turn this on (you can do it later from the retailer\'s page).'} />
 
       {!!errors._ && <Notice>{errors._}</Notice>}
       <Muted>Next you can add the shop photo (front, inside, counter). Customers see it at the top of this store in their app.</Muted>

@@ -157,6 +157,9 @@ export function StoreView({ id, query, onQuery }: { id: number; query?: string; 
           <H2>All products</H2>
         </>
       )}
+      {!!products.data?.not_shared && (
+        <Card><Body style={{ fontWeight: '700' }}>This distributor has not shared its products with you yet</Body><Muted>Ask them to open their product list for your shop. You will be notified when they do.</Muted></Card>
+      )}
       {!!products.data?.hidden_by_category && (
         <Card><Body style={{ fontWeight: '700' }}>{products.data.hidden_by_category} more {products.data.hidden_by_category === 1 ? 'product is' : 'products are'} not open to your shop</Body><Muted>This distributor has given your shop only some product categories. Ask them to add the rest to see everything.</Muted></Card>
       )}

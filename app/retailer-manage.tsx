@@ -6,7 +6,7 @@ import { useAuth } from '../src/lib/auth';
 import { useGet, useSend } from '../src/lib/hooks';
 import { CategoryPicker } from '../src/ui/CategoryPicker';
 import { Select } from '../src/ui/Select';
-import { Body, Button, Card, Chip, ErrorBox, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { Body, Button, Card, Chip, ErrorBox, H2, Loading, Muted, Row, Screen, Toggle } from '../src/ui/kit';
 
 /** One retailer: open their khata, choose which categories they can buy, reset a wrongly pinned shop location. */
 export default function RetailerManage() {
@@ -25,6 +25,7 @@ export default function RetailerManage() {
   const place = useSend<{ retailer_ids: number[]; employee_id: number | null }>('/distributor/retailers/bulk-manager', { method: 'PUT', invalidate: ['/distributor/retailers', '/distributor/employees'], success: 'Saved' });
   useEffect(() => { if (cats.data) setSel(cats.data.categories.map((c: any) => c.id)); }, [cats.data]);
   const save = useSend<{ category_ids: number[] }>(`/distributor/retailers/${rid}/categories`, { method: 'PUT', invalidate: [`/distributor/retailers/${rid}/categories`, '/distributor/retailers'], onDone: () => toast.success('Saved') });
+  const visibility = useSend<{ visible: boolean }>(`/distributor/retailers/${rid}/products-visibility`, { method: 'PUT', invalidate: [`/distributor/retailers/${rid}/categories`, '/distributor/retailers'], onDone: () => toast.success('Saved') });
   const reset = useSend<any>(`/field/retailers/${rid}/location/reset`, { onDone: () => Alert.alert('Location reset', 'The retailer can pin it again from their shop.') });
 
   return (
@@ -41,6 +42,14 @@ export default function RetailerManage() {
             options={[{ value: 0, label: 'Me (owner)' }, ...members.map((e: any) => ({ value: e.id, label: e.name, hint: e.kind === 'delivery' ? 'Delivery person' : 'Sales person' }))]}
             onChange={(v) => place.mutate({ retailer_ids: [rid], employee_id: v ? Number(v) : null })} />
           {!members.length && !team.isLoading && <Muted>No team members yet. Add them in the Team tab.</Muted>}
+        </Card>
+      )}
+      {isOwner && !!cats.data && (
+        <Card>
+          <H2>Products shown to this retailer</H2>
+          <Toggle label="Show my products" value={!cats.data.products_hidden} disabled={visibility.isPending}
+            help={cats.data.products_hidden ? 'This retailer sees none of your products and cannot order. Turn on to open your list (the categories below still apply).' : 'Turn off to hide your whole product list from this retailer.'}
+            onChange={(v) => visibility.mutate({ visible: v })} />
         </Card>
       )}
       {isOwner && (cats.isLoading ? <Loading /> : cats.error ? <ErrorBox error={cats.error} retry={cats.refetch} /> : (
