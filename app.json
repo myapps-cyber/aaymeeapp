@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.aayme.b2b",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 52,
+      "versionCode": 53,
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
