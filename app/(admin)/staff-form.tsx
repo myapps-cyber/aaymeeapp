@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { goBack } from '../../src/lib/nav';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend, fieldErrors } from '../../src/lib/hooks';
-import { Button, Card, ErrorBox, Field, H2, Loading, Muted, Screen, Toggle } from '../../src/ui/kit';
+import { View } from 'react-native';
+import { Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Screen, Toggle } from '../../src/ui/kit';
 import { PermissionToggles } from '../../src/ui/PermissionToggles';
 
 /**
@@ -20,24 +21,27 @@ export default function StaffForm() {
   const [actions, setActions] = useState<string[]>([]);
   const [grantable, setGrantable] = useState<string[]>([]);
   const [active, setActive] = useState(true);
+  const [state, setState] = useState('');
+  const [district, setDistrict] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (existing) { setF((s) => ({ ...s, name: existing.name, phone: existing.phone, email: existing.email ?? '' })); setActions(existing.actions); setGrantable(existing.grantable); setActive(existing.is_active); }
+    if (existing) { setF((s) => ({ ...s, name: existing.name, phone: existing.phone, email: existing.email ?? '' })); setActions(existing.actions); setGrantable(existing.grantable); setActive(existing.is_active); setState(existing.state ?? ''); setDistrict(existing.district ?? ''); }
   }, [existing?.id]);
 
   const save = useSend<any>(id ? `/admin/staff/${id}` : '/admin/staff', { method: id ? 'PUT' : 'POST', invalidate: ['/admin/staff'], success: 'Employee saved', onDone: () => goBack(router) });
   const submit = () => {
     setErrors({});
     const body = id
-      ? { name: f.name, is_active: active, actions, grantable, ...(f.password ? { password: f.password } : {}) }
-      : { name: f.name, phone: f.phone, ...(f.email ? { email: f.email } : {}), password: f.password, actions, grantable };
+      ? { name: f.name, is_active: active, actions, grantable, state: state || null, district: district.trim() || null, ...(f.password ? { password: f.password } : {}) }
+      : { name: f.name, phone: f.phone, ...(f.email ? { email: f.email } : {}), password: f.password, actions, grantable, ...(state ? { state } : {}), ...(district.trim() ? { district: district.trim() } : {}) };
     save.mutate(body, { onError: (e) => setErrors(fieldErrors(e)) });
   };
 
   if (list.isLoading) return <Loading />;
   if (list.error) return <ErrorBox error={list.error} retry={list.refetch} />;
   const { action_catalog, grant_catalog } = list.data;
+  const zones: { zone: string; states: string[] }[] = list.data.zones ?? [];
 
   return (
     <Screen>
@@ -47,6 +51,19 @@ export default function StaffForm() {
       {!id && <Field label="Email (for sign-in codes)" value={f.email} onChangeText={(v) => setF({ ...f, email: v })} keyboardType="email-address" error={errors.email} />}
       <Field label={id ? 'New password (leave empty to keep)' : 'Password (8+ characters)'} value={f.password} onChangeText={(v) => setF({ ...f, password: v })} secureTextEntry error={errors.password} />
       {id && <Toggle label="Account active" value={active} onChange={setActive} />}
+
+      <H2>Territory</H2>
+      <Muted>Where this employee works. Used to filter the employee list by zone, state and district.</Muted>
+      {zones.map((z) => (
+        <View key={z.zone} style={{ gap: 6 }}>
+          <Muted>{z.zone}</Muted>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {z.states.map((s) => <Chip key={s} label={s} active={state === s} onPress={() => { if (state !== s) setDistrict(''); setState(state === s ? '' : s); }} />)}
+          </View>
+        </View>
+      ))}
+      {!!state && <Field label={`District in ${state}`} value={district} onChangeText={setDistrict} autoCapitalize="words" maxLength={80} error={errors.district} />}
+      {!!errors.state && <Muted>{errors.state}</Muted>}
 
       <H2>What this employee can do</H2>
       <Card><PermissionToggles catalog={action_catalog} value={actions} onChange={setActions} /></Card>
