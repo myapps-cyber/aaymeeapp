@@ -50,7 +50,7 @@ export default function StoreOrders() {
               <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
               <H2>Items</H2>
               {detail.data.items.map((i: any) => <Row key={i.id} style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1 }}>{i.name} × {i.qty}</Body><Body>{inr(i.line_total)}</Body></Row>)}
-              {!!detail.data.delivery_address && <Muted>Deliver to: {detail.data.delivery_address}</Muted>}
+              {detail.data.fulfilment === 'pickup' ? <Muted style={{ fontWeight: '700' }}>Self pickup: the customer will collect it from your shop</Muted> : !!detail.data.delivery_address && <Muted>Deliver to: {detail.data.delivery_address}</Muted>}
               {!!detail.data.note && <Muted>Note: {detail.data.note}</Muted>}
               {!!detail.data.network && (
                 <Muted style={{ color: colors.warn }}>

@@ -12,6 +12,7 @@ import { OrderPlaced } from '../../src/ui/OrderPlaced';
 import { colors, radius, shadow } from '../../src/lib/theme';
 import { ProductImage } from '../../src/ui/ProductImage';
 import { Stepper } from '../../src/ui/ProductTile';
+import { FulfilmentOptions } from '../../src/ui/FulfilmentOptions';
 import { Body, Button, Card, Empty, Field, H2, inr, Muted, Row, Screen, Notice } from '../../src/ui/kit';
 
 /** The basket: change quantities, give the delivery address, choose cash on delivery or UPI, and place the order. */
@@ -24,20 +25,25 @@ export default function Cart() {
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [method, setMethod] = useState<'cod' | 'upi'>('cod');
+  const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery');   // how the customer gets the order
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<any>(null);
   const insets = useSafeAreaInsets();
   useEffect(() => { if (me.data?.address && !address) setAddress(me.data.address); }, [me.data]);  // eslint-disable-line react-hooks/exhaustive-deps
   const s = store.data?.store;
+  const offersDelivery = !!s?.delivery_enabled; const offersPickup = !!s && s.pickup_enabled !== false;
+  // a shop that offers only one way leaves no choice to make
+  useEffect(() => { if (s) { if (!offersDelivery && offersPickup) setMode('pickup'); else if (offersDelivery && !offersPickup) setMode('delivery'); } }, [offersDelivery, offersPickup]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const pickup = mode === 'pickup';
   const subtotal = cartTotal(cart);
-  const fee = s && s.delivery_enabled ? (s.free_delivery_above && subtotal >= Number(s.free_delivery_above) ? 0 : Number(s.delivery_fee)) : 0;
+  const fee = s && !pickup && s.delivery_enabled ? (s.free_delivery_above && subtotal >= Number(s.free_delivery_above) ? 0 : Number(s.delivery_fee)) : 0;
 
   async function place() {
-    if (address.trim().length < 3) return Alert.alert('Delivery address', 'Enter the address the order should be delivered to.');
+    if (!pickup && address.trim().length < 3) return Alert.alert('Delivery address', 'Enter the address the order should be delivered to.');
     setBusy(true);
     try {
-      const r = await api<any>('/customer/orders', { body: { retailer_id: cart.store_id, items: cart.lines.map((l) => ({ product_id: l.product_id, qty: l.qty })), payment_method: method, address: address.trim(),
-        ...(me.data?.lat != null ? { lat: me.data.lat, lng: me.data.lng } : {}), ...(note.trim() ? { note: note.trim() } : {}), ...(cart.referral_code ? { referral_code: cart.referral_code } : {}) } });
+      const r = await api<any>('/customer/orders', { body: { retailer_id: cart.store_id, items: cart.lines.map((l) => ({ product_id: l.product_id, qty: l.qty })), payment_method: method, fulfilment: mode, ...(pickup ? {} : { address: address.trim() }),
+        ...(!pickup && me.data?.lat != null ? { lat: me.data.lat, lng: me.data.lng } : {}), ...(note.trim() ? { note: note.trim() } : {}), ...(cart.referral_code ? { referral_code: cart.referral_code } : {}) } });
       clearCart(); qc.invalidateQueries({ queryKey: ['/customer/orders'] }); setDone(r);
     } catch (e: any) { Alert.alert('Order not placed', e.message); void fieldErrors; } finally { setBusy(false); }
   }
@@ -78,18 +84,23 @@ export default function Cart() {
         ))}
       </Card>
 
-      <H2>Delivery</H2>
-      <Field label="Delivery address" value={address} onChangeText={setAddress} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />
-      <Field label="Note for the store (optional)" value={note} onChangeText={setNote} placeholder="e.g. ring the bell, call on arrival" />
+      <H2>{offersDelivery && offersPickup ? 'How do you want it?' : pickup ? 'Self pickup' : 'Delivery'}</H2>
+      {offersDelivery && offersPickup && (
+        <FulfilmentOptions readOnly={false} delivery={!pickup} pickup={pickup} onChange={(n) => setMode(n.delivery !== !pickup ? 'delivery' : 'pickup')} />
+      )}
+      {pickup
+        ? <Notice>Collect your order from {cart.store_name}{s?.address ? `, ${s.address}` : ''}. There is no delivery fee.</Notice>
+        : <Field label="Delivery address" value={address} onChangeText={setAddress} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />}
+      <Field label="Note for the store (optional)" value={note} onChangeText={setNote} placeholder={pickup ? 'e.g. I will come at 6 pm' : 'e.g. ring the bell, call on arrival'} />
 
       <H2>Payment</H2>
-      {payOption('cod', 'Cash on delivery', 'Pay when the order arrives', 'cash-outline')}
+      {payOption('cod', pickup ? 'Cash at pickup' : 'Cash on delivery', pickup ? 'Pay when you collect the order' : 'Pay when the order arrives', 'cash-outline')}
       {!!s?.accepts_upi && payOption('upi', 'UPI', 'Pay with any UPI app', 'phone-portrait-outline')}
 
       <H2>Bill details</H2>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}><Muted>Items total</Muted><Body>{inr(subtotal)}</Body></Row>
-        <Row style={{ justifyContent: 'space-between' }}><Muted>Delivery fee</Muted><Body style={!fee ? { color: colors.green, fontWeight: '700' } : undefined}>{fee ? inr(fee) : 'Free'}</Body></Row>
+        <Row style={{ justifyContent: 'space-between' }}><Muted>{pickup ? 'Pickup' : 'Delivery fee'}</Muted><Body style={!fee ? { color: colors.green, fontWeight: '700' } : undefined}>{fee ? inr(fee) : 'Free'}</Body></Row>
         <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
         <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800' }}>To pay</Body><Body style={{ fontWeight: '800', fontSize: 18 }}>{inr(subtotal + fee)}</Body></Row>
       </Card>
@@ -98,7 +109,7 @@ export default function Cart() {
       <View style={{ height: 76 }} />
     </Screen>
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 + insets.bottom, ...shadow }}>
-      <View style={{ flex: 1 }}><Body style={{ fontWeight: '800', fontSize: 18 }}>{inr(subtotal + fee)}</Body><Muted>{method === 'cod' ? 'Cash on delivery' : 'UPI'}</Muted></View>
+      <View style={{ flex: 1 }}><Body style={{ fontWeight: '800', fontSize: 18 }}>{inr(subtotal + fee)}</Body><Muted>{method === 'cod' ? (pickup ? 'Cash at pickup' : 'Cash on delivery') : 'UPI'}</Muted></View>
       <View style={{ flex: 1.3 }}><Button title="Place order" onPress={place} loading={busy} disabled={blocked} /></View>
     </View>
     </View>

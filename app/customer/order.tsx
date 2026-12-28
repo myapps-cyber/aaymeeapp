@@ -29,7 +29,7 @@ export default function CustomerOrder() {
         <OrderTracker status={o.status} />
       </Card>
       {(o.status === 'cancelled' || o.status === 'rejected') && <Notice>{o.status === 'cancelled' ? 'This order was cancelled.' : 'The store could not take this order.'}</Notice>}
-      {!!o.delivery_address && <Card><Muted>Deliver to</Muted><Body>{o.delivery_address}</Body></Card>}
+      {o.fulfilment === 'pickup' ? <Card><Muted>Self pickup</Muted><Body>Collect it from the shop. There is no delivery fee.</Body></Card> : !!o.delivery_address && <Card><Muted>Deliver to</Muted><Body>{o.delivery_address}</Body></Card>}
 
       <H2>{`Items (${o.items.length})`}</H2>
       <Card style={{ gap: 0, paddingVertical: 4 }}>

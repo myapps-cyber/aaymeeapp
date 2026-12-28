@@ -10,7 +10,7 @@ export default function StaffLayout() {
         { name: 'review', title: 'Review', icon: 'checkmark-done' },
         { name: 'account', title: 'Account', icon: 'person-circle' },
       ]}
-      hidden={['onboard', 'onboarding', 'distributor-edit']}
+      hidden={['onboard', 'onboarding', 'distributor-edit', 'freelancer-new']}
     />
   );
 }

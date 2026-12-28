@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { goBack } from '../../src/lib/nav';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend, fieldErrors } from '../../src/lib/hooks';
-import { View } from 'react-native';
-import { Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Screen, Toggle } from '../../src/ui/kit';
+import { Select } from '../../src/ui/Select';
+import { Button, Card, ErrorBox, Field, H2, Loading, Muted, Screen, Toggle } from '../../src/ui/kit';
 import { PermissionToggles } from '../../src/ui/PermissionToggles';
 
 /**
@@ -54,16 +54,10 @@ export default function StaffForm() {
 
       <H2>Territory</H2>
       <Muted>Where this employee works. Used to filter the employee list by zone, state and district.</Muted>
-      {zones.map((z) => (
-        <View key={z.zone} style={{ gap: 6 }}>
-          <Muted>{z.zone}</Muted>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {z.states.map((s) => <Chip key={s} label={s} active={state === s} onPress={() => { if (state !== s) setDistrict(''); setState(state === s ? '' : s); }} />)}
-          </View>
-        </View>
-      ))}
+      <Select label="State" value={state || null} placeholder="Not set" clearLabel="Clear state"
+        options={zones.flatMap((z) => z.states.map((st) => ({ value: st, label: st, hint: `${z.zone} zone` })))}
+        onChange={(v) => { const next = v ? String(v) : ''; if (next !== state) setDistrict(''); setState(next); }} error={errors.state} />
       {!!state && <Field label={`District in ${state}`} value={district} onChangeText={setDistrict} autoCapitalize="words" maxLength={80} error={errors.district} />}
-      {!!errors.state && <Muted>{errors.state}</Muted>}
 
       <H2>What this employee can do</H2>
       <Card><PermissionToggles catalog={action_catalog} value={actions} onChange={setActions} /></Card>

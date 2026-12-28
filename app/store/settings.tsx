@@ -3,13 +3,14 @@ import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { currentPlace, describePlace } from '../../src/lib/place';
 import { Alert } from '../../src/ui/alert';
 import { ShopPhotos } from '../../src/ui/ShopPhoto';
+import { FulfilmentOptions } from '../../src/ui/FulfilmentOptions';
 import { Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
 
 /** The store's profile and rules: name, address and location, opening hours, delivery, how customers pay, and links. */
 export default function StoreSettings() {
   const q = useGet<any>('/store/me');
   const [f, setF] = useState<Record<string, string>>({});
-  const [flags, setFlags] = useState({ delivery_enabled: true, accepts_cod: true, accepts_upi: true, is_active: true });
+  const [flags, setFlags] = useState({ delivery_enabled: true, pickup_enabled: true, accepts_cod: true, accepts_upi: true, is_active: true });
   const [days, setDays] = useState(0);
   const [override, setOverride] = useState<0 | 1 | null>(null);
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
@@ -20,7 +21,7 @@ export default function StoreSettings() {
       delivery_fee: s.delivery_fee ?? '0', free_delivery_above: s.free_delivery_above ?? '', min_order: s.min_order ?? '0', dmin: s.delivery_minutes ? String(s.delivery_minutes.min) : '', dmax: s.delivery_minutes ? String(s.delivery_minutes.max) : '',
       upi_id: s.upi_id ?? '', upi_payee: s.upi_payee ?? '', whatsapp_url: s.whatsapp_url ?? '', facebook_url: s.facebook_url ?? '', instagram_url: s.instagram_url ?? '', youtube_url: s.youtube_url ?? '', notice: s.notice_text ?? '' });
     setDays(s.notice_expires_at ? Math.max(1, Math.round((new Date(s.notice_expires_at).getTime() - Date.now()) / 86_400_000)) : 0);
-    setFlags({ delivery_enabled: s.delivery_enabled, accepts_cod: s.accepts_cod, accepts_upi: s.accepts_upi || !!s.upi_id, is_active: s.is_active });
+    setFlags({ delivery_enabled: s.delivery_enabled, pickup_enabled: s.pickup_enabled !== false, accepts_cod: s.accepts_cod, accepts_upi: s.accepts_upi || !!s.upi_id, is_active: s.is_active });
     setOverride(s.open_override ?? null); if (s.lat != null) setPos({ lat: s.lat, lng: s.lng });
   }, [q.data]);
   const save = useSend<any>('/store/me', { method: 'PUT', invalidate: ['/store/me', '/store/dashboard'], success: 'Store saved' });
@@ -37,7 +38,7 @@ export default function StoreSettings() {
     save.mutate({
       name: f.name.trim(), description: nul(f.description), phone: nul(f.phone), address: nul(f.address), pincode: nul(f.pincode), ...(pos ? { lat: pos.lat, lng: pos.lng } : {}),
       opens_at: nul(f.opens_at), closes_at: nul(f.closes_at), open_override: override,
-      delivery_enabled: flags.delivery_enabled, delivery_fee: f.delivery_fee || '0', free_delivery_above: nul(f.free_delivery_above), min_order: f.min_order || '0',
+      delivery_enabled: flags.delivery_enabled, pickup_enabled: flags.pickup_enabled, delivery_fee: f.delivery_fee || '0', free_delivery_above: nul(f.free_delivery_above), min_order: f.min_order || '0',
       delivery_minutes_min: f.dmin ? Number(f.dmin) : null, delivery_minutes_max: f.dmax ? Number(f.dmax) : null,
       upi_id: nul(f.upi_id), upi_payee: nul(f.upi_payee), accepts_cod: flags.accepts_cod, accepts_upi: flags.accepts_upi, is_active: flags.is_active,
       whatsapp_url: nul(f.whatsapp_url), facebook_url: nul(f.facebook_url), instagram_url: nul(f.instagram_url), youtube_url: nul(f.youtube_url),
@@ -67,7 +68,9 @@ export default function StoreSettings() {
       </Card>
       <Card>
         <H2>Delivery</H2>
-        <Toggle label="Deliver to customers" value={flags.delivery_enabled} onChange={(v) => setFlags({ ...flags, delivery_enabled: v })} />
+        <Muted>Tap to switch an option on or off. A tick means customers can choose it. Keep at least one on.</Muted>
+        <FulfilmentOptions readOnly={false} delivery={flags.delivery_enabled} pickup={flags.pickup_enabled}
+          onChange={(n) => { if (!n.delivery && !n.pickup) return Alert.alert('Keep one option on', 'Customers need at least one way to get their order: Home Delivery or Self Pickup.'); setFlags({ ...flags, delivery_enabled: n.delivery, pickup_enabled: n.pickup }); }} />
         <Row><Field label="Delivery fee (INR)" value={f.delivery_fee ?? ''} onChangeText={set('delivery_fee')} keyboardType="decimal-pad" style={{ minWidth: 120 }} /><Field label="Free above (INR)" value={f.free_delivery_above ?? ''} onChangeText={set('free_delivery_above')} keyboardType="decimal-pad" style={{ minWidth: 120 }} /></Row>
         <Field label="Minimum order (INR)" value={f.min_order ?? ''} onChangeText={set('min_order')} keyboardType="decimal-pad" />
         <Row><Field label="Delivery time, from (min)" value={f.dmin ?? ''} onChangeText={set('dmin')} keyboardType="number-pad" style={{ minWidth: 130 }} /><Field label="to (min)" value={f.dmax ?? ''} onChangeText={set('dmax')} keyboardType="number-pad" style={{ minWidth: 100 }} /></Row>

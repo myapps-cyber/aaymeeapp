@@ -12,17 +12,10 @@ import { BasketBar } from '../../src/ui/BasketBar';
 import { NotificationBell } from '../../src/ui/NotificationBell';
 import { OfferBanners } from '../../src/ui/OfferBanners';
 import { AdBanners } from '../../src/ui/AdBanners';
-import { NoticeTicker } from '../../src/ui/NoticeTicker';
 import { ProductTile } from '../../src/ui/ProductTile';
 import { StoreCard } from '../../src/ui/StoreCard';
+import { iconFor, TINT } from '../../src/ui/categoryIcon';
 import { Button, Empty, ErrorBox, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-
-const ICON: [RegExp, keyof typeof Ionicons.glyphMap][] = [
-  [/mobile|phone|tech|electr/i, 'phone-portrait'], [/grocer|food|kirana|daily/i, 'basket'], [/home|clean|house/i, 'home'], [/snack|fast|bakery|sweet/i, 'fast-food'],
-  [/cloth|garment|fashion/i, 'shirt'], [/medic|pharma|health/i, 'medkit'], [/wood|ply|hardware|tool/i, 'hammer'], [/beauty|cosmetic|personal/i, 'sparkles'],
-];
-const iconFor = (name: string): keyof typeof Ionicons.glyphMap => ICON.find(([r]) => r.test(name))?.[1] ?? 'pricetag';
-const TINT = ['#FFF1E0', '#E6F4EA', '#E7F0FD', '#FDECEF', '#F1E8FD'];
 
 /** The customer's home: search, offers as banners, shop by category, and the stores nearby (the store they joined first is pinned on top). */
 export default function CustomerHome() {
@@ -79,7 +72,6 @@ export default function CustomerHome() {
             ))}
           </View>
           {d.pinned_store && <StoreCard s={d.pinned_store} pinned />}
-          {!!d.pinned_store?.notice && <NoticeTicker text={d.pinned_store.notice} />}
           {cat.data.rails.filter((r: any) => r.products.length).map((r: any) => {
             const subs = cat.data.categories.find((c: any) => c.name === r.category)?.sub_categories ?? [];
             return (
@@ -93,7 +85,6 @@ export default function CustomerHome() {
         </>)}
 
         {!cat.data?.categories.length && d.pinned_store && <StoreCard s={d.pinned_store} pinned />}
-        {!cat.data?.categories.length && !!d.pinned_store?.notice && <NoticeTicker text={d.pinned_store.notice} />}
         <H2>Nearby Stores</H2>
         {!d.nearby_stores.length && !d.pinned_store ? <Empty text="No stores near you yet. Scan a store's QR code to open it." /> : d.nearby_stores.map((s: any) => <StoreCard key={s.id} s={s} />)}
         {!place && <Muted>Allow location to see the stores closest to you.</Muted>}

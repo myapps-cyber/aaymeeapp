@@ -21,6 +21,8 @@ export default function Pos() {
   const qc = useQueryClient();
   const [lines, setLines] = useState<Line[]>([]);
   const [scan, setScan] = useState(false);
+  const [fast, setFast] = useState(false);                                   // the scanner stays open and every item goes straight into the bill
+  const [last, setLast] = useState<{ text: string; ok: boolean } | null>(null);
   const [text, setText] = useState('');
   const [mode, setMode] = useState('cash');
   const [discount, setDiscount] = useState('');
@@ -39,6 +41,12 @@ export default function Pos() {
     try { add(await api<any>(`/store/products/by-barcode/${encodeURIComponent(code)}`)); }
     catch { Alert.alert('Not in your store', `No product with barcode ${code}.`, [{ text: 'Back', style: 'cancel' }, { text: 'Add it', onPress: () => router.push({ pathname: '/store/product-form', params: { barcode: code } }) }]); }
   }
+  // continuous mode: each barcode is looked up and added at once; the scanner stays open until Done
+  async function scannedFast(code: string) {
+    try { const p = await api<any>(`/store/products/by-barcode/${encodeURIComponent(code)}`); add(p); setLast({ text: `${p.name} added`, ok: true }); }
+    catch { setLast({ text: `Not in your store: ${code}`, ok: false }); }
+  }
+  const count = lines.reduce((t, l) => t + l.qty, 0);
   async function save() {
     setBusy(true);
     try {
@@ -51,7 +59,7 @@ export default function Pos() {
 
   return (
     <Screen>
-      <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 1.4 }}><Button title="Scan an item" onPress={() => setScan(true)} /></View><View style={{ flex: 1 }}><Button variant="ghost" title="Day book" onPress={() => router.push('/store/daybook')} /></View></Row>
+      <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 1.4 }}><Button title="Scan an item" onPress={() => setScan(true)} /></View><View style={{ flex: 1.4 }}><Button title="Scan many" onPress={() => { setLast(null); setFast(true); }} /></View><View style={{ flex: 1 }}><Button variant="ghost" title="Day book" onPress={() => router.push('/store/daybook')} /></View></Row>
       <SearchBar value={text} onChange={setText} placeholder="Or search by name (2+ letters)" />
       {text.trim().length >= 2 && (find.data?.products ?? []).map((p: any) => (
         <Card key={p.id} onPress={() => { add(p); setText(''); }}><Row style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1, fontWeight: '700' }}>{p.name}</Body><Body>{inr(p.price)}</Body></Row><Muted>{p.kind === 'service' ? 'Service' : `Stock ${p.stock_qty}`}</Muted></Card>
@@ -87,6 +95,7 @@ export default function Pos() {
         <Button variant="danger" title="Clear bill" onPress={() => setLines([])} />
       </>)}
       <Scanner visible={scan} types={PRODUCT_CODES} title="Scan an item" onClose={() => setScan(false)} onCode={scanned} />
+      <Scanner multi visible={fast} types={PRODUCT_CODES} title="Scan items" status={last} summary={`${count} item${count === 1 ? '' : 's'} · ${inr(total)}`} onClose={() => setFast(false)} onCode={scannedFast} />
     </Screen>
   );
 }

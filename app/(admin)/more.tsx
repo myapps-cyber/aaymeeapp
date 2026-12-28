@@ -16,6 +16,7 @@ export default function AdminMore() {
       <MenuGroup title="Money">
         <MenuLink icon="person-add" label="Onboarding payments" badge={ob.data?.requests?.length} onPress={go('/console/onboarding')} />
         <MenuLink icon="card" label="Subscription payments" badge={sp.data?.payments?.length} onPress={go('/console/sub-payments')} />
+        <MenuLink icon="people-circle" label="Freelancers" onPress={go('/console/freelancers')} />
         <MenuLink icon="pricetags" label="Subscription plans" onPress={go('/console/plans')} />
         <MenuLink icon="ribbon" label="Retailer subscription plans" onPress={go('/console/retailer-plans')} />
         <MenuLink icon="image" label="Banners & advertising" onPress={go('/console/banners')} />

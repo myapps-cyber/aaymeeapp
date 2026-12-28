@@ -100,6 +100,8 @@ export function RetailerForm() {
   const router = useRouter();
   const qc = useQueryClient();
   const team = useGet<any>('/distributor/employees', undefined, role === 'distributor');
+  const me = useGet<any>('/distributor/me');
+  const freelancer = !!me.data?.is_freelancer;   // a freelancer has no products to show
   const [f, setF] = useState<Record<string, string>>({});
   const [managedBy, setManagedBy] = useState<number | null>(null);
   const [showProducts, setShowProducts] = useState(false);   // a new retailer sees none of your products until you choose to show them
@@ -143,8 +145,8 @@ export function RetailerForm() {
           onChange={(v) => setManagedBy(v ? Number(v) : null)} />
       )}
 
-      <Toggle label="Show my products to this retailer" value={showProducts} onChange={setShowProducts}
-        help={showProducts ? 'They can see and order your whole product list.' : 'They will see no products until you turn this on (you can do it later from the retailer\'s page).'} />
+      {!freelancer && <Toggle label="Show my products to this retailer" value={showProducts} onChange={setShowProducts}
+        help={showProducts ? 'They can see and order your whole product list.' : 'They will see no products until you turn this on (you can do it later from the retailer\'s page).'} />}
 
       {!!errors._ && <Notice>{errors._}</Notice>}
       <Muted>Next you can add the shop photo (front, inside, counter). Customers see it at the top of this store in their app.</Muted>

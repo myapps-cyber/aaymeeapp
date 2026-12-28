@@ -5,6 +5,8 @@ import { mediaUrl } from '../lib/api';
 import { tr } from '../lib/i18n';
 import { colors } from '../lib/theme';
 import { AppText as Text } from './AppText';
+import { FulfilmentOptions } from './FulfilmentOptions';
+import { PhotoSlider } from './PhotoSlider';
 import { Body, Card, Chip, inr, Muted, Row } from './kit';
 
 const SOCIAL: [string, keyof typeof Ionicons.glyphMap, string][] = [['whatsapp_url', 'logo-whatsapp', '#25D366'], ['instagram_url', 'logo-instagram', '#E1306C'], ['youtube_url', 'logo-youtube', '#FF0000'], ['facebook_url', 'logo-facebook', '#1877F2']];
@@ -23,19 +25,7 @@ export function StoreHeader({ s }: { s: any }) {
 
   return (
     <Card>
-      {photos.length > 0 && (
-        <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-          {w > 0 && (photos.length === 1 ? (
-            <Image source={{ uri: mediaUrl(photos[0].url)! }} resizeMode="cover" accessibilityLabel={`${s.name} shop`} style={{ width: w, aspectRatio: 16 / 9, borderRadius: 14 }} />
-          ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={tile + GAP} decelerationRate="fast" contentContainerStyle={{ gap: GAP }}>
-              {photos.map((p, i) => (
-                <Image key={p.id} source={{ uri: mediaUrl(p.url)! }} resizeMode="cover" accessibilityLabel={`${s.name} shop photo ${i + 1}`} style={{ width: tile, aspectRatio: 1.37, borderRadius: 14 }} />
-              ))}
-            </ScrollView>
-          ))}
-        </View>
-      )}
+      <PhotoSlider photos={photos} alt={`${s.name} shop`} />
 
       <View style={{ gap: 6 }}>
         <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>{s.name}</Text>
@@ -59,15 +49,13 @@ export function StoreHeader({ s }: { s: any }) {
           {s.opens_at && s.closes_at && <Chip label={`${s.opens_at} - ${s.closes_at}`} />}
           {s.distance_km != null && <Chip label={`${s.distance_km} km`} />}
         </Row>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
-          <MaterialCommunityIcons name="moped" size={18} color={colors.text} />
-          {s.delivery_enabled ? (
-            <View style={{ flex: 1 }}>
-              <Body>{`${tr('Delivery')} ${Number(s.delivery_fee) ? inr(s.delivery_fee) : tr('free')}${s.free_delivery_above ? ` · ${tr('Free above')} ${inr(s.free_delivery_above)}` : ''}`}</Body>
-              {!!Number(s.min_order) && <Muted>{`${tr('Minimum order')} ${inr(s.min_order)}`}</Muted>}
-            </View>
-          ) : <Body style={{ flex: 1 }}>No delivery from this store</Body>}
-        </View>
+        <FulfilmentOptions delivery={!!s.delivery_enabled} pickup={s.pickup_enabled !== false} />
+        {(s.delivery_enabled || Number(s.min_order) > 0) && (
+          <View style={{ gap: 1 }}>
+            {!!s.delivery_enabled && <Body>{`${tr('Delivery')} ${Number(s.delivery_fee) ? inr(s.delivery_fee) : tr('free')}${s.free_delivery_above ? ` · ${tr('Free above')} ${inr(s.free_delivery_above)}` : ''}`}</Body>}
+            {!!Number(s.min_order) && <Muted>{`${tr('Minimum order')} ${inr(s.min_order)}`}</Muted>}
+          </View>
+        )}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary + '14', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 10, gap: 10 }}>

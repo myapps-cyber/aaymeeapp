@@ -1,23 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
+import { Select } from '../../src/ui/Select';
 import { Body, Button, Card, Chip, Empty, ErrorBox, H1, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 
 const UNSET = 'unset';
-
-/** A horizontal row of chips: "All" plus the choices. Picking the chosen one again clears it. */
-function Pick({ label, value, options, onChange }: { label: string; value: string; options: { key: string; label: string }[]; onChange: (v: string) => void }) {
-  return (
-    <>
-      <Muted>{label}</Muted>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-        <Chip label="All" active={!value} onPress={() => onChange('')} />
-        {options.map((o) => <Chip key={o.key} label={o.label} active={value === o.key} onPress={() => onChange(value === o.key ? '' : o.key)} />)}
-      </ScrollView>
-    </>
-  );
-}
 
 /** Company employees the admin has created, with what each may do. Filter by zone, state and district. */
 export default function StaffList() {
@@ -51,15 +38,22 @@ export default function StaffList() {
       <Button title="Add employee" onPress={() => router.push('/(admin)/staff-form')} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !staff.length ? <Empty text="No company employees yet" /> : (
         <>
-          <Pick label="Zone" value={zone} options={[...zones.map((z) => ({ key: z.zone, label: z.zone })), { key: UNSET, label: 'Not set' }]} onChange={(v) => { setZone(v); setState(''); setDistrict(''); }} />
-          {zone !== UNSET && <Pick label="State" value={state} options={stateOptions} onChange={(v) => { setState(v); setDistrict(''); }} />}
-          {zone !== UNSET && !!districtOptions.length && <Pick label="District" value={district} options={districtOptions} onChange={setDistrict} />}
+          <Select label="Zone" value={zone || null} placeholder="All zones" clearLabel="Show all zones"
+            options={[...zones.map((z) => ({ value: z.zone, label: z.zone })), { value: UNSET, label: 'Not set' }]}
+            onChange={(v) => { setZone(v ? String(v) : ''); setState(''); setDistrict(''); }} />
+          {zone !== UNSET && <Select label="State" value={state || null} placeholder="All states" clearLabel="Show all states" disabled={!stateOptions.length}
+            options={stateOptions.map((o) => ({ value: o.key, label: o.label }))} onChange={(v) => { setState(v ? String(v) : ''); setDistrict(''); }} />}
+          {zone !== UNSET && <Select label="District" value={district || null} placeholder="All districts" clearLabel="Show all districts" disabled={!districtOptions.length}
+            options={districtOptions.map((o) => ({ value: o.key, label: o.label }))} onChange={(v) => setDistrict(v ? String(v) : '')} />}
           {filtering && <Row style={{ justifyContent: 'space-between' }}><Muted>{shown.length} of {staff.length} employees</Muted><Chip label="Clear filters" onPress={clear} /></Row>}
           {!shown.length ? <Empty text="No employees match these filters" /> : shown.map((s: any) => (
             <Card key={s.id} onPress={() => router.push({ pathname: '/(admin)/staff-form', params: { id: String(s.id) } })}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Body style={{ fontWeight: '700' }}>{s.name}</Body>
-                <Chip label={s.is_active ? 'Active' : 'Suspended'} tone={s.is_active ? 'ok' : 'danger'} />
+                <Row>
+                  <Chip label={s.is_active ? 'Active' : 'Suspended'} tone={s.is_active ? 'ok' : 'danger'} />
+                  <Chip label="View" onPress={() => router.push({ pathname: '/(admin)/staff-view', params: { id: String(s.id) } })} />
+                </Row>
               </Row>
               <Muted>{s.phone}{s.email ? ` · ${s.email}` : ''}</Muted>
               <Muted>{s.state ? `${s.zone} zone · ${s.state}${s.district ? ` · ${s.district}` : ''}` : 'Territory not set'}</Muted>

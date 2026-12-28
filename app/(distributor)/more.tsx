@@ -2,11 +2,31 @@ import React from 'react';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { AccountScreen } from '../../src/ui/AccountScreen';
-import { Card, Chip, Muted, Row, H2, MenuGroup, MenuLink } from '../../src/ui/kit';
+import { Card, Chip, Loading, Muted, Row, H2, MenuGroup, MenuLink } from '../../src/ui/kit';
 import { day } from '../../src/ui/OrderBits';
 
 /** Account, subscription, and every distributor tool that does not have its own tab. */
 export default function More() {
+  const me = useGet<any>('/distributor/me');
+  if (me.isLoading) return <Loading />;
+  if (me.data?.is_freelancer) return <FreelancerMore />;
+  return <DistributorMore />;
+}
+
+/** A freelancer's account: no subscription, stock or team, only the profile and the ways to add retailers. */
+function FreelancerMore() {
+  const router = useRouter();
+  return (
+    <AccountScreen>
+      <MenuGroup title="Retailers">
+        <MenuLink icon="person-add" label="Add a retailer" onPress={() => router.push('/(distributor)/retailer-new' as any)} />
+        <MenuLink icon="business" label="My profile" onPress={() => router.push('/business-profile' as any)} />
+      </MenuGroup>
+    </AccountScreen>
+  );
+}
+
+function DistributorMore() {
   const router = useRouter();
   const sub = useGet<any>('/subscription');
   const pending = useGet<any>('/payments');

@@ -10,7 +10,7 @@ export default function AdminLayout() {
         { name: 'users', title: 'Users', icon: 'search' },
         { name: 'more', title: 'More', icon: 'menu' },
       ]}
-      hidden={['staff-form']}
+      hidden={['staff-form', 'staff-view']}
     />
   );
 }

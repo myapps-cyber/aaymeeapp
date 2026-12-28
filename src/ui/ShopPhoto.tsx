@@ -7,7 +7,7 @@ import { colors } from '../lib/theme';
 import { Alert } from './alert';
 import { Button, H2, Muted, Row } from './kit';
 
-export const MAX_SHOP_PHOTOS = 4;
+export const MAX_SHOP_PHOTOS = 8;
 
 /** Pick a picture with the camera or from the gallery (null when cancelled or not allowed). */
 export async function pickPicture(fromCamera: boolean, aspect: [number, number]) {
@@ -19,7 +19,7 @@ export async function pickPicture(fromCamera: boolean, aspect: [number, number])
 }
 
 /**
- * The shop photos (up to 4: front, inside, counter...) customers see as a banner at the top of the store. The first is the cover.
+ * The shop photos (up to 8: front, inside, counter...) customers see as a banner at the top of the store. The first is the cover.
  * `path` is /store/me/photo for the retailer, or /store-helper/:retailerId/photo for whoever onboarded and looks after them.
  */
 export function ShopPhotos({ photos, path, refreshKey }: { photos: { id: number; url: string }[] | undefined; path: string; refreshKey: string }) {

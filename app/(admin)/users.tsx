@@ -32,6 +32,7 @@ export default function Users() {
             <Muted>{u.name} · {u.phone}</Muted>
             {u.role !== 'admin' && <Button small variant="ghost" title="Edit details" onPress={() => router.push({ pathname: '/console/user-edit', params: { id: String(u.id) } })} />}
             {u.role !== 'admin' && <Button small variant={u.is_active ? 'danger' : 'primary'} title={u.is_active ? 'Suspend' : 'Restore'} onPress={() => toggle(u)} />}
+            {u.role !== 'admin' && !String(u.name).startsWith('Deleted') && <Button small variant="ghost" title="Delete user" onPress={() => router.push({ pathname: '/console/user-delete', params: { id: String(u.id), name: u.business || u.name, phone: u.phone } })} />}
           </Card>
         ))}
     </Screen>

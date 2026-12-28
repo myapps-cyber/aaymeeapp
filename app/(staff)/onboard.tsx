@@ -78,6 +78,7 @@ export default function Onboard() {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: 'Onboard distributor', headerStyle: { backgroundColor: '#0A0D17' }, headerTintColor: '#fff' }} />
+      <Button variant="ghost" small title="Adding a freelancer instead? (no plan or payment)" onPress={() => router.push('/(staff)/freelancer-new')} />
       <Field label="Business name" value={f.business_name} onChangeText={set('business_name')} autoCapitalize="words" error={errors.business_name} />
       <Field label="Owner name" value={f.name} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
       <Field label="Phone (login id)" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" maxLength={10} error={errors.phone} />
