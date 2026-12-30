@@ -19,6 +19,7 @@ const GREEN = '#15803D';
 export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
   const router = useRouter();
   const open = () => router.push({ pathname: '/customer/store', params: { id: String(s.id) } });
+  const about = () => router.push({ pathname: '/customer/about', params: { id: String(s.id) } });
   const photo = mediaUrl(s.photo_url);
   const place = [s.address, s.pincode].filter(Boolean).join(', ');
   const call = !!s.phone;
@@ -66,7 +67,7 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
           </Muted>
         )}
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#E8F0FB', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, backgroundColor: '#E8F0FB', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
           {call && (
             <Pressable hitSlop={8} onPress={() => Linking.openURL(`tel:${s.phone}`).catch(() => {})} accessibilityLabel="Call the shop"
               style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#1D6FE0', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="call" size={18} color="#fff" /></Pressable>
@@ -75,7 +76,10 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
             <Pressable key={k} hitSlop={8} onPress={() => Linking.openURL(s[k]).catch(() => {})} accessibilityLabel={k.replace('_url', '')}><Ionicons name={icon} size={28} color={color} /></Pressable>
           ))}
           <View style={{ flex: 1 }} />
-          <View style={{ minWidth: 118 }}><Button small title="Visit store" onPress={open} /></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ minWidth: 92 }}><Button small variant="ghost" title="About us" onPress={about} /></View>
+            <View style={{ minWidth: 108 }}><Button small title="Visit store" onPress={open} /></View>
+          </View>
         </View>
       </Pressable>
 

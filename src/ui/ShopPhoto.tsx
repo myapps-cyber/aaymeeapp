@@ -10,10 +10,11 @@ import { Button, H2, Muted, Row } from './kit';
 export const MAX_SHOP_PHOTOS = 8;
 
 /** Pick a picture with the camera or from the gallery (null when cancelled or not allowed). */
-export async function pickPicture(fromCamera: boolean, aspect: [number, number]) {
+export async function pickPicture(fromCamera: boolean, aspect: [number, number], o: { crop?: boolean; quality?: number } = {}) {
   const perm = fromCamera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) { Alert.alert('Permission needed', 'Allow access to add a photo.'); return null; }
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect, exif: false };
+  // papers (GST, licence) are not cropped to a shape: the whole page must stay readable
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: o.quality ?? 0.7, allowsEditing: o.crop !== false, ...(o.crop !== false ? { aspect } : {}), exif: false };
   const r = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   return r.canceled ? null : r.assets[0];
 }

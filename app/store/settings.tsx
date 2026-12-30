@@ -3,6 +3,7 @@ import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { currentPlace, describePlace } from '../../src/lib/place';
 import { Alert } from '../../src/ui/alert';
 import { ShopPhotos } from '../../src/ui/ShopPhoto';
+import { StoreDocuments } from '../../src/ui/StoreDocuments';
 import { FulfilmentOptions } from '../../src/ui/FulfilmentOptions';
 import { Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
 
@@ -17,7 +18,7 @@ export default function StoreSettings() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => {
     const s = q.data?.store; if (!s) return;
-    setF({ name: s.name ?? '', description: s.description ?? '', phone: s.phone ?? '', address: s.address ?? '', pincode: s.pincode ?? '', opens_at: s.opens_at ?? '', closes_at: s.closes_at ?? '',
+    setF({ name: s.name ?? '', description: s.description ?? '', about_text: s.about_text ?? '', phone: s.phone ?? '', address: s.address ?? '', pincode: s.pincode ?? '', opens_at: s.opens_at ?? '', closes_at: s.closes_at ?? '',
       delivery_fee: s.delivery_fee ?? '0', free_delivery_above: s.free_delivery_above ?? '', min_order: s.min_order ?? '0', dmin: s.delivery_minutes ? String(s.delivery_minutes.min) : '', dmax: s.delivery_minutes ? String(s.delivery_minutes.max) : '',
       upi_id: s.upi_id ?? '', upi_payee: s.upi_payee ?? '', whatsapp_url: s.whatsapp_url ?? '', facebook_url: s.facebook_url ?? '', instagram_url: s.instagram_url ?? '', youtube_url: s.youtube_url ?? '', notice: s.notice_text ?? '' });
     setDays(s.notice_expires_at ? Math.max(1, Math.round((new Date(s.notice_expires_at).getTime() - Date.now()) / 86_400_000)) : 0);
@@ -36,7 +37,7 @@ export default function StoreSettings() {
   const submit = () => {
     setErrors({});
     save.mutate({
-      name: f.name.trim(), description: nul(f.description), phone: nul(f.phone), address: nul(f.address), pincode: nul(f.pincode), ...(pos ? { lat: pos.lat, lng: pos.lng } : {}),
+      name: f.name.trim(), description: nul(f.description), about_text: nul(f.about_text), phone: nul(f.phone), address: nul(f.address), pincode: nul(f.pincode), ...(pos ? { lat: pos.lat, lng: pos.lng } : {}),
       opens_at: nul(f.opens_at), closes_at: nul(f.closes_at), open_override: override,
       delivery_enabled: flags.delivery_enabled, pickup_enabled: flags.pickup_enabled, delivery_fee: f.delivery_fee || '0', free_delivery_above: nul(f.free_delivery_above), min_order: f.min_order || '0',
       delivery_minutes_min: f.dmin ? Number(f.dmin) : null, delivery_minutes_max: f.dmax ? Number(f.dmax) : null,
@@ -53,7 +54,7 @@ export default function StoreSettings() {
       <Card>
         <H2>Store</H2>
         <Field label="Store name" value={f.name ?? ''} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
-        <Field label="About the store" value={f.description ?? ''} onChangeText={set('description')} multiline style={{ minHeight: 60 }} />
+        <Field label="Short line about the store (shown on the store card)" value={f.description ?? ''} onChangeText={set('description')} multiline maxLength={500} style={{ minHeight: 60 }} />
         <Field label="Store phone" value={f.phone ?? ''} onChangeText={set('phone')} keyboardType="phone-pad" maxLength={10} error={errors.phone} />
         <Field label="Address" value={f.address ?? ''} onChangeText={set('address')} multiline style={{ minHeight: 56 }} />
         <Field label="Pincode" value={f.pincode ?? ''} onChangeText={set('pincode')} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
@@ -61,6 +62,13 @@ export default function StoreSettings() {
         <Button small variant="ghost" title="Use my current location" onPress={locate} />
         <Toggle label="Store switched on" help="Off hides the store from customers." value={flags.is_active} onChange={(v) => setFlags({ ...flags, is_active: v })} />
       </Card>
+      <Card>
+        <H2>About us</H2>
+        <Muted>Customers open this from the "About us" button on your store card. Tell them who you are: how long you have been in business, what you are known for, brands you deal in.</Muted>
+        <Field label="About us" value={f.about_text ?? ''} onChangeText={set('about_text')} multiline maxLength={2000} style={{ minHeight: 120 }} placeholder="e.g. Serving Varanasi since 1998. Authorised dealer of ..." />
+        <Muted>Save the store after writing. Papers below are saved as soon as you add them.</Muted>
+      </Card>
+      <Card><StoreDocuments documents={q.data?.store?.documents} path="/store/me/documents" refreshKey="/store/me" /></Card>
       <Card>
         <H2>Opening hours</H2>
         <Row><Field label="Opens (HH:MM)" value={f.opens_at ?? ''} onChangeText={set('opens_at')} placeholder="09:00" maxLength={5} style={{ minWidth: 110 }} error={errors.opens_at} /><Field label="Closes (HH:MM)" value={f.closes_at ?? ''} onChangeText={set('closes_at')} placeholder="21:00" maxLength={5} style={{ minWidth: 110 }} error={errors.closes_at} /></Row>
